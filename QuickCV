@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Resume Builder – Free, Single File</title>
+  <meta name="description" content="Build a clean resume, live preview, and download as PDF. 100% free, single-file, works on GitHub Pages/Netlify/Vercel." />
+  <style>
+    :root{
+      --bg:#0b1020; --card:#0f1530; --muted:#9aa4c7; --text:#e8ecff; --accent:#7aa2ff; --ok:#22c55e; --warn:#f59e0b;
+      --paper:#ffffff; --ink:#111827; --sub:#4b5563; --chip:#eef2ff;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:linear-gradient(180deg,#0b1020,#0a0f25);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    .wrap{display:grid;grid-template-columns:420px 1fr;gap:20px;max-width:1300px;margin:24px auto;padding:0 16px}
+    .card{background:var(--card);border:1px solid #1b2347;border-radius:20px;box-shadow:0 10px 30px #0004}
+    header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #1b2347}
+    header h1{font-size:18px;margin:0;color:#d7e1ff}
+    header .actions{display:flex;gap:10px}
+    button,.btn{cursor:pointer;border:1px solid #334173;background:#0d1330;color:#cfe0ff;padding:8px 12px;border-radius:12px;font-weight:600}
+    button.primary{background:linear-gradient(180deg,#5f85ff,#4766ff);border-color:#4766ff;color:#fff}
+    button.ghost{background:#0f1530}
+    .panel{padding:16px 18px}
+    .hint{font-size:12px;color:var(--muted)}
+    label{display:block;font-size:12px;color:#c2cbed;margin:12px 0 6px}
+    input, textarea{width:100%;padding:10px 12px;border-radius:12px;border:1px solid #2a3569;background:#0c1233;color:#e0e7ff}
+    textarea{min-height:90px;resize:vertical}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .chip-input{display:flex;gap:6px;flex-wrap:wrap;background:#0c1233;border:1px solid #2a3569;border-radius:12px;padding:8px}
+    .chip-input input{flex:1;border:none;background:transparent;padding:6px 8px}
+    .chip{background:var(--chip);color:#3730a3;border-radius:999px;padding:6px 10px;font-size:12px;display:flex;gap:8px;align-items:center}
+    .chip b{cursor:pointer}
+    .small{font-size:12px}
+
+    /* Preview (paper) */
+    .preview-wrap{padding:18px}
+    .paper{background:var(--paper);color:var(--ink);width:210mm;min-height:297mm;margin:0 auto;border-radius:14px;box-shadow:0 10px 40px #0006;padding:26mm 22mm}
+    .name{font-size:28px;font-weight:800;margin:0 0 4px}
+    .title{color:var(--sub);margin:0 0 12px;font-weight:600}
+    .row{display:flex;gap:16px;flex-wrap:wrap;color:#374151}
+    .row a{color:#1d4ed8;text-decoration:none}
+    .sect{margin-top:18px}
+    .sect h3{margin:18px 0 8px;font-size:14px;color:#111827;text-transform:uppercase;letter-spacing:.08em}
+    .item{margin:8px 0}
+    .item .top{display:flex;justify-content:space-between;gap:10px}
+    .item .top b{font-size:14px}
+    .item .sub{color:#6b7280;font-size:12px}
+    ul.clean{list-style:none;padding:0;margin:8px 0}
+    ul.clean li{margin:6px 0}
+    .skills{display:flex;gap:8px;flex-wrap:wrap}
+    .skills span{background:#eef2ff;border:1px solid #e5e7eb;padding:6px 10px;border-radius:999px;font-size:12px}
+
+    /* Print styles */
+    @media print{
+      body{background:#fff}
+      .wrap{display:block;margin:0}
+      header,.builder,.hint{display:none}
+      .paper{box-shadow:none;margin:0;width:auto;min-height:auto;padding:18mm}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Builder Panel -->
+    <div class="card builder">
+      <header>
+        <h1>Resume Builder (Free)</h1>
+        <div class="actions">
+          <button class="ghost" id="btnSample">Fill Sample</button>
+          <button class="primary" id="btnDownload">Download PDF</button>
+        </div>
+      </header>
+      <div class="panel">
+        <div class="grid-2">
+          <div>
+            <label>Full Name</label>
+            <input id="name" placeholder="e.g., Nashra Rao" />
+          </div>
+          <div>
+            <label>Role / Title</label>
+            <input id="role" placeholder="e.g., Content Writer • SEO" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>Email</label>
+            <input id="email" placeholder="you@example.com" />
+          </div>
+          <div>
+            <label>Phone</label>
+            <input id="phone" placeholder="+91-XXXXXXXXXX" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>Location</label>
+            <input id="location" placeholder="City, Country" />
+          </div>
+          <div>
+            <label>Website / LinkedIn</label>
+            <input id="website" placeholder="https://linkedin.com/in/username" />
+          </div>
+        </div>
+
+        <label>Summary</label>
+        <textarea id="summary" placeholder="2–3 lines about your strengths and outcomes."></textarea>
+
+        <label>Skills (press Enter to add each)</label>
+        <div class="chip-input" id="skillsBox">
+          <input id="skillInput" placeholder="e.g., SEO, Copywriting, Canva" />
+        </div>
+
+        <div class="sect-form">
+          <label>Experience (one role per line: Company — Role — Dates)</label>
+          <textarea id="exp" placeholder="Acme Co — Content Writer — 2023–2024
+Startup XYZ — Social Media Intern — 2022"></textarea>
+        </div>
+
+        <div class="sect-form">
+          <label>Achievements / Highlights (one per line)</label>
+          <textarea id="ach" placeholder="Grew blog traffic to 100k/mo
+Ranked 20+ keywords in top 3
+Published 150+ articles"></textarea>
+        </div>
+
+        <div class="sect-form">
+          <label>Education (one per line: Degree — School — Year)</label>
+          <textarea id="edu" placeholder="B.A. English — DU — 2022"></textarea>
+        </div>
+
+        <p class="hint">Tip: Click <b>Fill Sample</b> to see the layout. Edit anything and hit <b>Download PDF</b> (uses your browser’s print to PDF).</p>
+      </div>
+    </div>
+
+    <!-- Preview Panel -->
+    <div class="card preview-wrap">
+      <div class="paper" id="paper">
+        <div class="header">
+          <h2 class="name" id="pv_name">Your Name</h2>
+          <p class="title" id="pv_role">Your Role / Title</p>
+          <div class="row small" id="pv_contacts">
+            <span id="pv_email">you@example.com</span>
+            <span>•</span>
+            <span id="pv_phone">+91-0000000000</span>
+            <span>•</span>
+            <span id="pv_location">City, Country</span>
+            <span id="pv_website_wrap" style="display:none">• <a id="pv_website" href="#" target="_blank" rel="noopener">website</a></span>
+          </div>
+        </div>
+
+        <div class="sect" id="sect_summary">
+          <h3>Summary</h3>
+          <p id="pv_summary">Write a crisp summary that shows outcomes, not duties.</p>
+        </div>
+
+        <div class="sect" id="sect_skills">
+          <h3>Skills</h3>
+          <div class="skills" id="pv_skills"></div>
+        </div>
+
+        <div class="sect" id="sect_exp">
+          <h3>Experience</h3>
+          <div id="pv_exp"></div>
+        </div>
+
+        <div class="sect" id="sect_ach">
+          <h3>Achievements</h3>
+          <ul class="clean" id="pv_ach"></ul>
+        </div>
+
+        <div class="sect" id="sect_edu">
+          <h3>Education</h3>
+          <ul class="clean" id="pv_edu"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Helpers ---
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+    // Live preview binding
+    const bind = (inputSel, outSel, transform=(v)=>v||outSel.dataset.placeholder||"") =>{
+      const input = $(inputSel); const out = $(outSel);
+      const run = ()=>{ out.textContent = transform(input.value.trim()); updateContacts(); persist(); };
+      input.addEventListener('input', run); run();
+    };
+
+    function linesToList(text){
+      return text.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+    }
+
+    function updateContacts(){
+      const site = $('#website').value.trim();
+      const wrap = $('#pv_website_wrap');
+      if(site){ $('#pv_website').textContent = site.replace(/^https?:\/\//,''); $('#pv_website').href = site; wrap.style.display='inline'; }
+      else{ wrap.style.display='none'; }
+    }
+
+    function renderChips(){
+      const box = $('#pv_skills');
+      box.innerHTML = '';
+      chips.forEach(s=>{ const span = document.createElement('span'); span.textContent = s; box.appendChild(span); });
+    }
+
+    function renderList(id, arr){
+      const el = $(id); el.innerHTML='';
+      arr.forEach(item=>{ const li=document.createElement('li'); li.textContent=item; el.appendChild(li); });
+    }
+
+    function renderExperience(arr){
+      const host = $('#pv_exp'); host.innerHTML='';
+      arr.forEach(line=>{
+        const [company='', role='', dates=''] = line.split('—').map(s=>s.trim());
+        const item = document.createElement('div'); item.className='item';
+        const top = document.createElement('div'); top.className='top';
+        const b = document.createElement('b'); b.textContent = role || company || line; top.appendChild(b);
+        const span = document.createElement('span'); span.className='sub'; span.textContent = [company, dates].filter(Boolean).join(' • '); top.appendChild(span);
+        item.appendChild(top); host.appendChild(item);
+      });
+    }
+
+    function toggleSection(sectionId, hasContent){
+      const se = $(sectionId); se.style.display = hasContent ? '' : 'none';
+    }
+
+    // Persistence
+    function persist(){
+      const data = {
+        name:$('#name').value, role:$('#role').value, email:$('#email').value, phone:$('#phone').value,
+        location:$('#location').value, website:$('#website').value, summary:$('#summary').value,
+        skills:[...chips], exp:$('#exp').value, ach:$('#ach').value, edu:$('#edu').value
+      };
+      localStorage.setItem('resume_data', JSON.stringify(data));
+    }
+    function restore(){
+      const raw = localStorage.getItem('resume_data'); if(!raw) return; try{
+        const d = JSON.parse(raw);
+        Object.entries(d).forEach(([k,v])=>{
+          if(['skills'].includes(k)) return; const el=$('#'+k); if(el) el.value=v||'';
+        });
+        chips.splice(0,chips.length,...(d.skills||[]));
+        drawChips();
+      }catch(e){}
+    }
+
+    // Chips (skills)
+    const chips = [];
+    const box = $('#skillsBox'); const input = $('#skillInput');
+    function drawChips(){
+      // clear
+      $$('#skillsBox .chip').forEach(c=>c.remove());
+      chips.forEach((s,i)=>{
+        const c = document.createElement('span'); c.className='chip'; c.innerHTML = `<span>${s}</span><b aria-label="remove" title="remove">×</b>`;
+        c.querySelector('b').addEventListener('click', ()=>{ chips.splice(i,1); drawChips(); renderChips(); persist(); });
+        box.insertBefore(c, input);
+      });
+      renderChips();
+    }
+    input.addEventListener('keydown', e=>{
+      if(e.key==='Enter'){
+        e.preventDefault(); const v=input.value.trim(); if(!v) return; chips.push(v); input.value=''; drawChips(); persist();
+      }
+    });
+
+    // Bind fields
+    bind('#name', '#pv_name');
+    bind('#role', '#pv_role');
+    bind('#email', '#pv_email');
+    bind('#phone', '#pv_phone');
+    bind('#location', '#pv_location');
+    bind('#website', '#pv_website');
+    bind('#summary', '#pv_summary');
+
+    function fullRender(){
+      renderChips();
+      const expArr = linesToList($('#exp').value);
+      const achArr = linesToList($('#ach').value);
+      const eduArr = linesToList($('#edu').value);
+      renderExperience(expArr);
+      renderList('#pv_ach', achArr);
+      renderList('#pv_edu', eduArr);
+      toggleSection('#sect_summary', !!$('#summary').value.trim());
+      toggleSection('#sect_skills', chips.length>0);
+      toggleSection('#sect_exp', expArr.length>0);
+      toggleSection('#sect_ach', achArr.length>0);
+      toggleSection('#sect_edu', eduArr.length>0);
+    }
+    ['input','change'].forEach(ev=>{
+      ['#exp','#ach','#edu','#summary'].forEach(sel=>{
+        $(sel).addEventListener(ev, ()=>{ fullRender(); persist(); });
+      });
+    });
+
+    // Buttons
+    $('#btnDownload').addEventListener('click', ()=>{ window.print(); });
+    $('#btnSample').addEventListener('click', ()=>{
+      $('#name').value='Nashra Rao';
+      $('#role').value='Content Writer • SEO Assistant';
+      $('#email').value='nashra@example.com';
+      $('#phone').value='+91-9876543210';
+      $('#location').value='Lucknow, India';
+      $('#website').value='https://linkedin.com/in/nashra';
+      $('#summary').value='Content writer focused on SEO-led growth. I turn briefs into search-optimized articles that rank and convert. Experienced with AI-assisted workflows and SurferSEO/Frase.';
+      chips.splice(0,chips.length,'SEO Writing','On‑Page SEO','Keyword Research','Canva','Social Posts','Notion');
+      $('#exp').value='Acme Media — Content Writer — 2023–2024\nStartup XYZ — Social Media Intern — 2022';
+      $('#ach').value='Grew blog to 120k monthly sessions in 6 months\nRanked 25+ keywords in top 3\nDelivered 150+ long‑form posts with AI‑assisted workflows';
+      $('#edu').value='B.A. English — University of Delhi — 2022';
+      drawChips(); fullRender(); persist();
+    });
+
+    // Initialize
+    restore();
+    fullRender();
+  </script>
+</body>
+</html>
